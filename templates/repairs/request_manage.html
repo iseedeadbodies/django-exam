@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}Ремонт по заявке №{{ repair.pk }}{% endblock %}
+{% block content %}
+<h1>Заявка №{{ repair.pk }}: {{ repair.device }}</h1>
+<form class="form card" method="post">
+    {% csrf_token %}
+    {% include 'repairs/_fields.html' %}
+    <p class="hint">После статуса «Выдана» или «Отменена» изменить заявку будет нельзя.</p>
+    <div class="actions">
+        <button class="button" type="submit">Сохранить</button>
+        <a class="button secondary" href="{{ repair.get_absolute_url }}">Отмена</a>
+    </div>
+</form>
+{% endblock %}

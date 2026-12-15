@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}Ремонт техники{% endblock %}
+{% block content %}
+<section class="hero">
+    <h1>Ремонт техники без звонков в мастерскую</h1>
+    <p>Опишите неисправность, и мастер возьмёт заявку в работу. Статус и стоимость ремонта видны в личном кабинете.</p>
+    <div class="actions">
+        {% if user.is_authenticated %}
+            <a class="button" href="{% url 'request_create' %}">Создать заявку</a>
+            <a class="button secondary" href="{% url 'request_list' %}">Открыть заявки</a>
+        {% else %}
+            <a class="button" href="{% url 'register' %}">Зарегистрироваться</a>
+            <a class="button secondary" href="{% url 'login' %}">Войти</a>
+        {% endif %}
+    </div>
+</section>
+<h2>Как это работает</h2>
+<ol class="steps">
+    <li><strong>Вы создаёте заявку</strong>Указываете устройство и описываете, что сломалось.</li>
+    <li><strong>Мастер принимает её</strong>Он меняет статус, называет стоимость и отвечает на вопросы.</li>
+    <li><strong>Вы забираете технику</strong>Когда ремонт закончен, заявка получит статус «Готова к выдаче».</li>
+</ol>
+<h2>Что ремонтируем</h2>
+<p>{% for category in categories %}{{ category }}{% if not forloop.last %}, {% endif %}{% empty %}Список пока пуст.{% endfor %}</p>
+<p class="hint">Завершённых ремонтов: {{ completed_count }}</p>
+{% endblock %}

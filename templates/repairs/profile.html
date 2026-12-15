@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block title %}Личный кабинет{% endblock %}
+{% block content %}
+<div class="page-head">
+    <h1>Личный кабинет</h1>
+    <a class="button" href="{% url 'request_create' %}">Создать заявку</a>
+</div>
+<section class="card">
+    <dl>
+        <dt>Логин</dt><dd>{{ user.username }}</dd>
+        <dt>Имя</dt><dd>{{ user.first_name|default:"Не указано" }}</dd>
+        <dt>Почта</dt><dd>{{ user.email|default:"Не указана" }}</dd>
+        <dt>Роль</dt><dd>{% if is_master %}Мастер{% else %}Клиент{% endif %}</dd>
+        <dt>На сайте с</dt><dd>{{ user.date_joined|date:"d.m.Y" }}</dd>
+        <dt>{% if is_master %}Принято заявок{% else %}Всего заявок{% endif %}</dt><dd>{{ total }}</dd>
+    </dl>
+    <p><a href="{% url 'password_change' %}">Сменить пароль</a></p>
+</section>
+{% if ready_count and not is_master %}
+<p class="message success">Готово к выдаче: {{ ready_count }}. Можно забирать технику.</p>
+{% endif %}
+<h2>{% if is_master %}Заявки у меня в работе{% else %}Незакрытые заявки{% endif %}</h2>
+{% if active_requests %}
+    {% include 'repairs/_table.html' with requests=active_requests %}
+{% else %}
+    <p class="empty">Таких заявок сейчас нет.</p>
+{% endif %}
+{% endblock %}

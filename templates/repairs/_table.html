@@ -1,0 +1,17 @@
+<div class="table-wrap">
+<table>
+    <thead><tr><th>№</th><th>Устройство</th><th>Вид техники</th><th>Статус</th><th class="num">Стоимость</th><th>Создана</th></tr></thead>
+    <tbody>
+    {% for repair in requests %}
+        <tr>
+            <td>{{ repair.pk }}</td>
+            <td><a href="{{ repair.get_absolute_url }}">{{ repair.device }}</a><div class="hint">{{ repair.title }}</div></td>
+            <td>{{ repair.category }}</td>
+            <td><span class="status {{ repair.status }}">{{ repair.get_status_display }}</span></td>
+            <td class="num">{% if repair.cost %}{{ repair.cost|floatformat:"0g" }} ₸{% else %}—{% endif %}</td>
+            <td>{{ repair.created_at|date:"d.m.Y" }}</td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+</div>

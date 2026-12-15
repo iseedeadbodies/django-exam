@@ -1,0 +1,6 @@
+{% extends 'base.html' %}
+{% block title %}Страница не найдена{% endblock %}
+{% block content %}
+<h1>Страница не найдена</h1>
+<p>Её нет, или у вас нет к ней доступа. <a href="{% url 'home' %}">Вернуться на главную</a></p>
+{% endblock %}

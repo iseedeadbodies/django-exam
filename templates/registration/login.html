@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block title %}Вход{% endblock %}
+{% block content %}
+<h1>Вход</h1>
+<form class="form card" method="post">
+    {% csrf_token %}
+    {% include 'repairs/_fields.html' %}
+    <input type="hidden" name="next" value="{{ next }}">
+    <button class="button" type="submit">Войти</button>
+</form>
+<p>Нет аккаунта? <a href="{% url 'register' %}">Зарегистрируйтесь</a></p>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block title %}Заявки{% endblock %}
+{% block content %}
+<div class="page-head">
+    <h1>{% if is_master %}Все заявки{% else %}Мои заявки{% endif %}</h1>
+    <a class="button" href="{% url 'request_create' %}">Создать заявку</a>
+</div>
+<form class="filters" method="get">
+    {% for field in form %}
+        <div class="field">{{ field.label_tag }}{{ field }}</div>
+    {% endfor %}
+    <div class="actions">
+        <button class="button" type="submit">Показать</button>
+        <a class="button secondary" href="{% url 'request_list' %}">Сбросить</a>
+    </div>
+</form>
+{% if page.object_list %}
+    <p class="hint">Найдено заявок: {{ page.paginator.count }}</p>
+    {% include 'repairs/_table.html' with requests=page %}
+    {% if page.has_other_pages %}
+    <nav class="pages" aria-label="Страницы">
+        {% if page.has_previous %}<a href="{% querystring page=page.previous_page_number %}">← Назад</a>{% endif %}
+        <span>Страница {{ page.number }} из {{ page.paginator.num_pages }}</span>
+        {% if page.has_next %}<a href="{% querystring page=page.next_page_number %}">Вперёд →</a>{% endif %}
+    </nav>
+    {% endif %}
+{% else %}
+    <p class="empty">{% if request.GET %}По вашему запросу ничего не найдено. Измените условия или сбросьте фильтры.{% else %}Заявок пока нет.{% endif %}</p>
+{% endif %}
+{% endblock %}

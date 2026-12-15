@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block title %}Статистика{% endblock %}
+{% block content %}
+<h1>Статистика {% if masters is None %}моих заявок{% else %}сервиса{% endif %}</h1>
+<p class="hint">Суммы посчитаны только по выданным заявкам. Выдано {{ totals.count }} из {{ all_count }}.</p>
+<dl class="totals">
+    <div><dt>Общая сумма</dt><dd>{% if totals.count %}{{ totals.total|floatformat:"0g" }} ₸{% else %}—{% endif %}</dd></div>
+    <div><dt>Средняя стоимость</dt><dd>{% if totals.count %}{{ totals.average|floatformat:"0g" }} ₸{% else %}—{% endif %}</dd></div>
+    <div><dt>Самый дешёвый ремонт</dt><dd>{% if totals.count %}{{ totals.minimum|floatformat:"0g" }} ₸{% else %}—{% endif %}</dd></div>
+    <div><dt>Самый дорогой ремонт</dt><dd>{% if totals.count %}{{ totals.maximum|floatformat:"0g" }} ₸{% else %}—{% endif %}</dd></div>
+</dl>
+<h2>По статусам</h2>
+<div class="table-wrap"><table>
+    <thead><tr><th>Статус</th><th class="num">Заявок</th></tr></thead>
+    <tbody>{% for label, count in status_rows %}<tr><td>{{ label }}</td><td class="num">{{ count }}</td></tr>{% endfor %}</tbody>
+</table></div>
+<h2>По видам техники</h2>
+<div class="table-wrap"><table>
+    <thead><tr><th>Вид техники</th><th class="num">Заявок</th><th class="num">Выдано</th><th class="num">Сумма</th><th class="num">Средняя стоимость</th></tr></thead>
+    <tbody>
+    {% for row in by_category %}
+        <tr><td>{{ row.category__name }}</td><td class="num">{{ row.count }}</td><td class="num">{{ row.completed }}</td>
+        <td class="num">{% if row.total %}{{ row.total|floatformat:"0g" }} ₸{% else %}—{% endif %}</td>
+        <td class="num">{% if row.average %}{{ row.average|floatformat:"0g" }} ₸{% else %}—{% endif %}</td></tr>
+    {% empty %}<tr><td colspan="5">Заявок пока нет.</td></tr>
+    {% endfor %}
+    </tbody>
+</table></div>
+{% if masters is not None %}
+<h2>По мастерам</h2>
+<div class="table-wrap"><table>
+    <thead><tr><th>Мастер</th><th class="num">Принято</th><th class="num">Выдано</th><th class="num">Сумма</th></tr></thead>
+    <tbody>
+    {% for master in masters %}
+        <tr><td>{{ master.first_name|default:master.username }}</td><td class="num">{{ master.count }}</td><td class="num">{{ master.completed }}</td>
+        <td class="num">{% if master.total %}{{ master.total|floatformat:"0g" }} ₸{% else %}—{% endif %}</td></tr>
+    {% empty %}<tr><td colspan="4">Мастера ещё не приняли ни одной заявки.</td></tr>
+    {% endfor %}
+    </tbody>
+</table></div>
+{% endif %}
+{% endblock %}

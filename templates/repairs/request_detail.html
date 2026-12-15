@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block title %}Заявка №{{ repair.pk }}{% endblock %}
+{% block content %}
+<p><a href="{% url 'request_list' %}">← К списку заявок</a></p>
+<div class="page-head">
+    <h1>{{ repair.device }}: {{ repair.title }}</h1>
+    <span class="status {{ repair.status }}">{{ repair.get_status_display }}</span>
+</div>
+<section class="card">
+    <p>{{ repair.description|linebreaksbr }}</p>
+    <dl>
+        <dt>Номер</dt><dd>{{ repair.pk }}</dd>
+        <dt>Вид техники</dt><dd>{{ repair.category }}</dd>
+        <dt>Клиент</dt><dd>{{ repair.client.first_name|default:repair.client.username }}</dd>
+        <dt>Мастер</dt><dd>{% if repair.master %}{{ repair.master.first_name|default:repair.master.username }}{% else %}Ещё не назначен{% endif %}</dd>
+        <dt>Стоимость</dt><dd>{% if repair.cost %}{{ repair.cost|floatformat:"0g" }} ₸{% else %}Ещё не указана{% endif %}</dd>
+        <dt>Создана</dt><dd>{{ repair.created_at|date:"d.m.Y H:i" }}</dd>
+    </dl>
+    {% if can_edit or can_accept or can_manage %}
+    <div class="actions">
+        {% if can_accept %}
+        <form method="post" action="{% url 'request_accept' repair.pk %}">
+            {% csrf_token %}
+            <button class="button" type="submit">Принять в работу</button>
+        </form>
+        {% endif %}
+        {% if can_manage %}<a class="button" href="{% url 'request_manage' repair.pk %}">Изменить статус и стоимость</a>{% endif %}
+        {% if can_edit %}
+        <a class="button" href="{% url 'request_edit' repair.pk %}">Редактировать</a>
+        <a class="button danger" href="{% url 'request_delete' repair.pk %}">Удалить</a>
+        {% endif %}
+    </div>
+    {% endif %}
+</section>
+<h2>Переписка</h2>
+{% for comment in comments %}
+<article class="comment">
+    <div class="hint">{{ comment.author.first_name|default:comment.author.username }}, {{ comment.created_at|date:"d.m.Y H:i" }}</div>
+    {{ comment.text|linebreaksbr }}
+</article>
+{% empty %}
+<p class="hint">Сообщений пока нет.</p>
+{% endfor %}
+<form class="form" method="post" action="{% url 'comment_create' repair.pk %}">
+    {% csrf_token %}
+    {% include 'repairs/_fields.html' with form=comment_form %}
+    <button class="button" type="submit">Отправить</button>
+</form>
+{% endblock %}

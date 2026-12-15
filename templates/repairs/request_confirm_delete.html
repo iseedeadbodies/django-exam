@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block title %}Удаление заявки{% endblock %}
+{% block content %}
+<h1>Удалить заявку №{{ repair.pk }}?</h1>
+<form class="form card" method="post">
+    {% csrf_token %}
+    <p>{{ repair.device }}: {{ repair.title }}. Вместе с заявкой удалится переписка, восстановить их не получится.</p>
+    <div class="actions">
+        <button class="button danger" type="submit">Удалить</button>
+        <a class="button secondary" href="{{ repair.get_absolute_url }}">Отмена</a>
+    </div>
+</form>
+{% endblock %}
