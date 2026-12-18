@@ -7,6 +7,7 @@
 ## Запуск
 
 ```bash
+cd django
 source venv/bin/activate
 python manage.py runserver
 ```
@@ -16,6 +17,7 @@ python manage.py runserver
 Запуск с нуля на другом компьютере:
 
 ```bash
+cd django
 python3 -m venv venv && source venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env          # укажите свой SECRET_KEY и доступ к PostgreSQL
@@ -24,11 +26,12 @@ python manage.py migrate
 python manage.py seed_demo    # тестовые данные, только для пустой базы
 ```
 
-Тесты: `python manage.py test`
+Тесты (из папки `django`): `python manage.py test`
 
 ## Аккаунты
 
-Пароль у всех: `Remont2026!`
+Пароль у всех одинаковый, его выводит команда `python manage.py seed_demo`
+(константа `PASSWORD` в `django/repairs/management/commands/seed_demo.py`).
 
 | Логин | Роль |
 |---|---|
@@ -53,6 +56,8 @@ python manage.py seed_demo    # тестовые данные, только дл
 Сумма 125 000, среднее 25 000, минимум 10 000, максимум 45 000.
 
 ## Где что находится
+
+Пути указаны относительно папки `django`.
 
 | Файл | Содержание |
 |---|---|
