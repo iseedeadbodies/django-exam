@@ -7,6 +7,15 @@
     <span class="status {{ repair.status }}">{{ repair.get_status_display }}</span>
 </div>
 <section class="card">
+    {% if repair.status != 'cancelled' %}
+    {# Статус словами уже есть рядом с заголовком, поэтому шкала скрыта от диктора #}
+    <ol class="track" aria-hidden="true">
+        <li class="done">Новая</li>
+        <li{% if repair.status != 'new' %} class="done"{% endif %}>{% if repair.status == 'waiting' %}Ждёт запчасти{% else %}В работе{% endif %}</li>
+        <li{% if repair.status == 'ready' or repair.status == 'completed' %} class="done"{% endif %}>Готова</li>
+        <li{% if repair.status == 'completed' %} class="done"{% endif %}>Выдана</li>
+    </ol>
+    {% endif %}
     <p>{{ repair.description|linebreaksbr }}</p>
     <dl>
         <dt>Номер</dt><dd>{{ repair.pk }}</dd>

@@ -2,6 +2,7 @@
 {% block title %}Ремонт техники{% endblock %}
 {% block content %}
 <section class="hero">
+    <div class="hero-text">
     <h1>Ремонт техники без звонков в мастерскую</h1>
     <p>Опишите неисправность, и мастер возьмёт заявку в работу. Статус и стоимость ремонта видны в личном кабинете.</p>
     <div class="actions">
@@ -12,6 +13,17 @@
             <a class="button" href="{% url 'register' %}">Зарегистрироваться</a>
             <a class="button secondary" href="{% url 'login' %}">Войти</a>
         {% endif %}
+    </div>
+    </div>
+    {# Украшение: экранным дикторам не нужно #}
+    <div class="demo" aria-hidden="true">
+        <svg viewBox="0 0 150 280">
+            <rect x="3" y="3" width="144" height="274" rx="24" fill="#0b0d0f" stroke="#66717b" stroke-width="4"/>
+            <rect class="screen" x="14" y="16" width="122" height="248" rx="13"/>
+            <path class="check" pathLength="100" d="M44 142l22 23 42-50"/>
+            <path class="crack" d="M136 50L98 82 70 70 44 104 14 98M98 82l12 44-24 36 14 48-18 54M70 70L58 16M110 126l26 14M86 162l-40 18-32-8"/>
+        </svg>
+        <ol><li>Новая</li><li>В работе</li><li>Готова к выдаче</li></ol>
     </div>
 </section>
 <h2>Как это работает</h2>

@@ -2,6 +2,7 @@
 {% block title %}{% if repair %}Редактирование заявки{% else %}Новая заявка{% endif %}{% endblock %}
 {% block content %}
 <h1>{% if repair %}Редактирование заявки №{{ repair.pk }}{% else %}Новая заявка{% endif %}</h1>
+<div class="with-tips">
 <form class="form card" method="post">
     {% csrf_token %}
     {% include 'repairs/_fields.html' %}
@@ -10,4 +11,14 @@
         <a class="button secondary" href="{% if repair %}{{ repair.get_absolute_url }}{% else %}{% url 'request_list' %}{% endif %}">Отмена</a>
     </div>
 </form>
+<aside class="tips">
+    <h2>Что поможет мастеру</h2>
+    <ul>
+        <li>Точная модель: она есть на наклейке или в настройках устройства.</li>
+        <li>Когда появилась неисправность и что было перед этим.</li>
+        <li>Что вы уже пробовали сделать.</li>
+    </ul>
+    <p class="hint">Изменить или удалить заявку можно, пока её не принял мастер.</p>
+</aside>
+</div>
 {% endblock %}

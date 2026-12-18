@@ -11,8 +11,8 @@
 </dl>
 <h2>По статусам</h2>
 <div class="table-wrap"><table>
-    <thead><tr><th>Статус</th><th class="num">Заявок</th></tr></thead>
-    <tbody>{% for label, count in status_rows %}<tr><td>{{ label }}</td><td class="num">{{ count }}</td></tr>{% endfor %}</tbody>
+    <thead><tr><th>Статус</th><th class="num">Заявок</th><th>Доля от всех</th></tr></thead>
+    <tbody>{% for label, count in status_rows %}<tr><td>{{ label }}</td><td class="num">{{ count }}</td><td class="bar-cell">{% if count %}<div class="bar" style="--count: {{ count }}; --all: {{ all_count }}"></div>{% endif %}</td></tr>{% endfor %}</tbody>
 </table></div>
 <h2>По видам техники</h2>
 <div class="table-wrap"><table>

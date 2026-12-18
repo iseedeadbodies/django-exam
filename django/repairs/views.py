@@ -8,6 +8,7 @@ from django.core.paginator import Paginator
 from django.db.models import Avg, Count, F, Max, Min, Q, Sum
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse_lazy
+from django.utils import timezone
 from django.views.decorators.http import require_POST
 from django.views.generic import DeleteView, DetailView, UpdateView
 
@@ -187,6 +188,7 @@ def request_accept(request, pk):
     # кнопку одновременно, заявку получит только один
     accepted = RepairRequest.objects.filter(pk=pk, status=Status.NEW).update(
         master=request.user, status=Status.IN_PROGRESS,
+        updated_at=timezone.now(),  # update() не обновляет поля auto_now сам
     )
     if accepted:
         messages.success(request, 'Вы приняли заявку в работу.')

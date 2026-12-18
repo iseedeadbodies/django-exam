@@ -118,8 +118,10 @@ class RepairTests(TestCase):
 
     def test_master_workflow(self):
         self.client.force_login(self.oleg)
+        updated_at = self.repair.updated_at
         self.client.post(self.url('request_accept'))
         self.repair.refresh_from_db()
+        self.assertGreater(self.repair.updated_at, updated_at)
         self.assertEqual((self.repair.master, self.repair.status), (self.oleg, 'in_progress'))
 
         manage = self.url('request_manage')
@@ -177,6 +179,15 @@ class RepairTests(TestCase):
         context = self.client.get(reverse('statistics')).context
         self.assertEqual(context['totals']['total'], 1000)
         self.assertIsNone(context['masters'])
+
+    def test_repair_progress(self):
+        self.client.force_login(self.anna)
+        for status, done in [('new', 1), ('in_progress', 2), ('waiting', 2), ('ready', 3), ('completed', 4)]:
+            with self.subTest(status=status):
+                RepairRequest.objects.update(status=status)
+                self.assertContains(self.client.get(self.url('request_detail')), '<li class="done">', count=done)
+        RepairRequest.objects.update(status='cancelled')
+        self.assertNotContains(self.client.get(self.url('request_detail')), 'class="track"')
 
     def test_admin_pages(self):
         self.client.force_login(User.objects.create_superuser('admin', password='pass'))
