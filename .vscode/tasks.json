@@ -1,0 +1,14 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Запустить Django",
+      "type": "shell",
+      "command": "venv/bin/python manage.py migrate && venv/bin/python manage.py runserver",
+      "options": { "cwd": "${workspaceFolder}/django" },
+      "group": { "kind": "build", "isDefault": true },
+      "presentation": { "reveal": "always", "focus": true, "panel": "dedicated" },
+      "problemMatcher": []
+    }
+  ]
+}
