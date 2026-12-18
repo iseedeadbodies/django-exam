@@ -34,14 +34,14 @@
 </section>
 <h2>Переписка</h2>
 {% for comment in comments %}
-<article class="comment">
+<article class="comment{% if comment.author == user %} own{% endif %}">
     <div class="hint">{{ comment.author.first_name|default:comment.author.username }}, {{ comment.created_at|date:"d.m.Y H:i" }}</div>
     {{ comment.text|linebreaksbr }}
 </article>
 {% empty %}
 <p class="hint">Сообщений пока нет.</p>
 {% endfor %}
-<form class="form" method="post" action="{% url 'comment_create' repair.pk %}">
+<form class="form card" method="post" action="{% url 'comment_create' repair.pk %}">
     {% csrf_token %}
     {% include 'repairs/_fields.html' with form=comment_form %}
     <button class="button" type="submit">Отправить</button>

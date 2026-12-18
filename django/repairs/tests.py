@@ -67,6 +67,46 @@ class RepairTests(TestCase):
         self.assertContains(response, 'минимум 10 символов')
         self.assertEqual(RepairRequest.objects.count(), 1)
 
+    def test_request_text_validation(self):
+        self.client.force_login(self.anna)
+        for field, value, error in [
+            ('device', '123', 'Укажите марку и модель'),
+            ('title', '12345', 'Назовите неисправность словами'),
+            ('title', 'ой', 'Назовите неисправность словами'),
+            ('description', '1234567890', 'Опишите неисправность словами'),
+            ('description', 'а' * 2001, 'максимум 2000 символов'),
+        ]:
+            with self.subTest(field=field, value=value[:15]):
+                response = self.client.post(reverse('request_create'), self.form_data(**{field: value}))
+                self.assertContains(response, error)
+        # Лишние пробелы не помогают обойти проверку на повтор
+        response = self.client.post(reverse('request_create'), self.form_data(device='iPhone   12'))
+        self.assertContains(response, 'уже есть незакрытая заявка')
+        self.assertEqual(RepairRequest.objects.count(), 1)
+
+    def test_register_validation(self):
+        data = {'username': 'newuser', 'first_name': 'Анна-Мария', 'email': 'New@Example.com',
+                'password1': 'Slozhny-77', 'password2': 'Slozhny-77'}
+        for field, value, error in [
+            ('username', 'ab', 'минимум 3 символа'),
+            ('username', 'ANNA', 'уже существует'),
+            ('first_name', '12', 'минимум 2 буквы'),
+            ('first_name', 'Анна1', 'только буквы'),
+            ('email', 'не почта', 'адрес электронной почты'),
+            ('password2', 'Drugoy-77', 'не совпадают'),
+        ]:
+            with self.subTest(field=field, value=value):
+                response = self.client.post(reverse('register'), {**data, field: value})
+                self.assertContains(response, error)
+        self.assertRedirects(self.client.post(reverse('register'), data), reverse('profile'))
+        self.assertEqual(User.objects.get(username='newuser').email, 'new@example.com')
+
+    def test_cost_limit(self):
+        RepairRequest.objects.update(status='in_progress', master=self.oleg)
+        self.client.force_login(self.oleg)
+        response = self.client.post(self.url('request_manage'), {'status': 'ready', 'cost': '10000001'})
+        self.assertContains(response, 'Слишком большая стоимость')
+
     def test_other_client_has_no_access(self):
         self.client.force_login(self.timur)
         for name in ('request_detail', 'request_edit', 'request_delete'):

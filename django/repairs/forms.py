@@ -4,6 +4,16 @@ from django.contrib.auth.models import User
 
 from .models import Category, Comment, RepairRequest
 
+MAX_COST = 10_000_000
+
+
+def clean_text(value, min_length, message):
+    """Убирает лишние пробелы, проверяет длину и наличие хотя бы одной буквы."""
+    value = ' '.join(value.split())
+    if len(value) < min_length or not any(char.isalpha() for char in value):
+        raise forms.ValidationError(message)
+    return value
+
 
 class RegisterForm(UserCreationForm):
     first_name = forms.CharField(label='Имя', max_length=150)
@@ -13,8 +23,21 @@ class RegisterForm(UserCreationForm):
         model = User
         fields = ['username', 'first_name', 'email']
 
+    def clean_username(self):
+        # Django проверяет, что логин не занят; если занят, вернётся None
+        username = super().clean_username()
+        if username and len(username) < 3:
+            raise forms.ValidationError('Логин слишком короткий: минимум 3 символа.')
+        return username
+
+    def clean_first_name(self):
+        name = clean_text(self.cleaned_data['first_name'], 2, 'Введите имя: минимум 2 буквы.')
+        if not all(char.isalpha() or char in " -'’" for char in name):
+            raise forms.ValidationError('Имя может содержать только буквы, пробел, дефис и апостроф.')
+        return name
+
     def clean_email(self):
-        email = self.cleaned_data['email']
+        email = self.cleaned_data['email'].lower()
         if User.objects.filter(email__iexact=email).exists():
             raise forms.ValidationError('Пользователь с такой почтой уже зарегистрирован.')
         return email
@@ -26,17 +49,33 @@ class RepairRequestForm(forms.ModelForm):
     class Meta:
         model = RepairRequest
         fields = ['category', 'device', 'title', 'description']
-        widgets = {'description': forms.Textarea(attrs={'rows': 5})}
+        widgets = {
+            'device': forms.TextInput(attrs={'placeholder': 'Например, Lenovo IdeaPad 3'}),
+            'title': forms.TextInput(attrs={'placeholder': 'Например, не включается'}),
+            'description': forms.Textarea(attrs={
+                'rows': 5, 'maxlength': 2000,
+                'placeholder': 'Когда появилась неисправность и что ей предшествовало',
+            }),
+        }
+
+    def clean_title(self):
+        return clean_text(
+            self.cleaned_data['title'], 5, 'Назовите неисправность словами: минимум 5 символов.',
+        )
 
     def clean_description(self):
         description = self.cleaned_data['description']
         if len(description) < 10:
             raise forms.ValidationError('Опишите неисправность подробнее: минимум 10 символов.')
+        if len(description) > 2000:
+            raise forms.ValidationError('Описание слишком длинное: максимум 2000 символов.')
+        if not any(char.isalpha() for char in description):
+            raise forms.ValidationError('Опишите неисправность словами.')
         return description
 
     def clean_device(self):
         """Правило: на одно устройство - только одна незакрытая заявка."""
-        device = self.cleaned_data['device']
+        device = clean_text(self.cleaned_data['device'], 2, 'Укажите марку и модель устройства.')
         duplicates = (
             RepairRequest.objects
             .filter(client=self.instance.client, device__iexact=device)
@@ -54,6 +93,7 @@ class ManageRequestForm(forms.ModelForm):
     class Meta:
         model = RepairRequest
         fields = ['status', 'cost']
+        widgets = {'cost': forms.NumberInput(attrs={'min': '0.01', 'max': MAX_COST, 'step': '0.01'})}
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -67,6 +107,8 @@ class ManageRequestForm(forms.ModelForm):
         cost = self.cleaned_data['cost']
         if cost is not None and cost <= 0:
             raise forms.ValidationError('Стоимость должна быть больше нуля.')
+        if cost is not None and cost > MAX_COST:
+            raise forms.ValidationError('Слишком большая стоимость: максимум 10 000 000 ₸.')
         return cost
 
     def clean(self):
@@ -85,7 +127,7 @@ class CommentForm(forms.ModelForm):
     class Meta:
         model = Comment
         fields = ['text']
-        widgets = {'text': forms.Textarea(attrs={'rows': 3})}
+        widgets = {'text': forms.Textarea(attrs={'rows': 3, 'placeholder': 'Напишите сообщение'})}
 
 
 class RequestFilterForm(forms.Form):

@@ -21,6 +21,6 @@
     <li><strong>Вы забираете технику</strong>Когда ремонт закончен, заявка получит статус «Готова к выдаче».</li>
 </ol>
 <h2>Что ремонтируем</h2>
-<p>{% for category in categories %}{{ category }}{% if not forloop.last %}, {% endif %}{% empty %}Список пока пуст.{% endfor %}</p>
+<ul class="chips">{% for category in categories %}<li>{{ category }}</li>{% empty %}<li>Список пока пуст</li>{% endfor %}</ul>
 <p class="hint">Завершённых ремонтов: {{ completed_count }}</p>
 {% endblock %}
